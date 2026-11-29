@@ -1,4 +1,4 @@
-ODYSSEY MOBILE 2.6.5
+ODYSSEY MOBILE 2.6.6
 Base: ODYSSEY 2.6.4 (完整專案)
-Mobile: landscape touch controls, virtual joystick, drag look, touch action cluster, mobile performance preset.
+Mobile: portrait + landscape touch controls; no forced orientation or blocking rotate overlay; responsive joystick, drag look and combat action layout; mobile performance preset.
 Desktop controls remain available when opened on a non-touch device.

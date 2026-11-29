@@ -1,8 +1,8 @@
 {
   "name": "odyssey-mobile-touch-combat",
-  "version": "2.6.5",
+  "version": "2.6.6",
   "private": true,
-  "description": "ODYSSEY 2.6.5 mobile touch edition with virtual joystick and drag-look controls, based on 2.6.4.",
+  "description": "ODYSSEY 2.6.6 responsive mobile touch edition with virtual joystick and drag-look controls, based on 2.6.4.",
   "scripts": {
     "start": "node start_server.js",
     "embed:factory": "node tools/embed-factory.js",

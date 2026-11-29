@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#061019">
-<title>ODYSSEY MOBILE｜TOUCH COMBAT 2.6.5</title>
+<title>ODYSSEY MOBILE｜TOUCH COMBAT 2.6.6</title>
 <style>
 :root{--cyan:#73f5e8;--blue:#55bce9;--red:#ff6674;--gold:#f3d88b;--panel:rgba(5,14,21,.88)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061019;color:#ecf8f8;font-family:Consolas,"Microsoft JhengHei",monospace}
@@ -92,7 +92,7 @@
 #movementState.show{opacity:.92}
 #crosshair.headshot{filter:drop-shadow(0 0 8px #ffd66e);}
 
-/* ODYSSEY 2.6.5 MOBILE TOUCH LAYOUT */
+/* ODYSSEY 2.6.6 RESPONSIVE MOBILE TOUCH LAYOUT */
 #mobileControls{display:none;position:fixed;inset:0;z-index:4;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #mobileLookPad{position:absolute;left:39%;right:0;top:13%;bottom:25%;pointer-events:auto;touch-action:none;border-radius:18px;}
 #mobilePauseBtn{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:68px;height:30px;padding:3px 5px;border-radius:7px;border:1px solid rgba(126,240,229,.56);background:rgba(4,24,32,.82);font-size:9px;letter-spacing:1px;z-index:5;pointer-events:auto;}
@@ -108,11 +108,6 @@
 .mobile-action.primary{height:49px;border-color:#9bfff2;background:linear-gradient(145deg,rgba(33,125,122,.97),rgba(7,45,57,.98));color:#fff;box-shadow:0 0 18px rgba(82,237,220,.22)}
 .mobile-action.utility{height:39px;font-size:9px;background:linear-gradient(145deg,rgba(28,47,57,.93),rgba(6,17,26,.96))}
 .mobile-action.pressed,.mobile-action:active{filter:brightness(1.45);border-color:#c5fff7;box-shadow:0 0 16px rgba(93,238,222,.35);transform:scale(.97)}
-#rotatePrompt{display:none;position:fixed;inset:0;z-index:12;place-items:center;background:rgba(2,8,14,.97);padding:24px;text-align:center}
-.rotate-card{display:flex;flex-direction:column;align-items:center;gap:12px;color:#dff;letter-spacing:1px}
-.rotate-symbol{font-size:58px;line-height:1;color:#7ff5e8;text-shadow:0 0 24px rgba(92,243,225,.48);animation:rotateNudge 1.8s ease-in-out infinite}
-.rotate-card strong{font-size:17px}.rotate-card span{font-size:11px;color:#8db6b9}
-@keyframes rotateNudge{0%,100%{transform:rotate(0deg)}50%{transform:rotate(90deg)}}
 body.mobile-device.mobile-battle-active #mobileControls{display:block}
 body.mobile-device.mobile-battle-active #weaponHud{right:calc(clamp(224px,35vw,296px) + 18px);bottom:max(12px,env(safe-area-inset-bottom));min-width:118px;max-width:154px;padding:6px 8px}
 body.mobile-device.mobile-battle-active #weaponName{font-size:10px;letter-spacing:1px}
@@ -154,9 +149,43 @@ body.mobile-device.mobile-battle-active #scope:after{width:min(66vmin,340px)}
   #audioPanel{max-width:calc(100vw - 16px)}
   #audioPanel #perfReadout{min-width:0}
 }
-@media (orientation:portrait){
-  body.mobile-device.mobile-battle-active #rotatePrompt{display:grid}
-  body.mobile-device.mobile-battle-active #mobileControls{display:none}
+/* Portrait mode is fully playable. Never put an orientation gate over the game. */
+@media (orientation:portrait) and (pointer:coarse){
+  body.mobile-device.mobile-battle-active #mobileLookPad{left:27%;right:0;top:15%;bottom:166px;border-radius:14px;}
+  body.mobile-device.mobile-battle-active #mobileJoystick{left:max(7px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:104px;height:104px;}
+  body.mobile-device.mobile-battle-active #mobileStickBase{width:94px;height:94px;}
+  body.mobile-device.mobile-battle-active #mobileStickKnob{width:38px;height:38px;}
+  body.mobile-device.mobile-battle-active #mobileActionCluster{right:max(7px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:clamp(172px,49vw,198px);grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+  body.mobile-device.mobile-battle-active .mobile-action{height:34px;padding:3px 1px;font-size:9px;border-radius:7px;}
+  body.mobile-device.mobile-battle-active .mobile-action.primary{height:38px;font-size:10px;}
+  body.mobile-device.mobile-battle-active .mobile-action.utility{height:30px;font-size:8px;}
+  body.mobile-device.mobile-battle-active #weaponHud{left:50%;right:auto;bottom:158px;transform:translateX(-50%);min-width:126px;max-width:146px;padding:5px 7px;text-align:center;border-right:0;border-bottom:2px solid var(--cyan);background:rgba(3,13,19,.78);}
+  body.mobile-device.mobile-battle-active #weaponName{font-size:9px;letter-spacing:.5px;}
+  body.mobile-device.mobile-battle-active #weaponSub{font-size:7px;letter-spacing:0;}
+  body.mobile-device.mobile-battle-active #ammo{font-size:18px;}
+  body.mobile-device.mobile-battle-active #bottomLeft{display:none;}
+  body.mobile-device.mobile-battle-active #movementState{bottom:222px;font-size:8px;}
+  body.mobile-device.mobile-battle-active #topLeft{left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));gap:3px;}
+  body.mobile-device.mobile-battle-active #mission{font-size:6px;letter-spacing:.5px;}
+  body.mobile-device.mobile-battle-active .hudCard{min-width:82px;padding:3px 5px;}
+  body.mobile-device.mobile-battle-active .hudLabel{font-size:6px;letter-spacing:.5px;margin-bottom:1px;}
+  body.mobile-device.mobile-battle-active .hudValue{font-size:12px;}
+  body.mobile-device.mobile-battle-active .bar{width:76px;height:3px;margin-top:2px;}
+  body.mobile-device.mobile-battle-active #topRight{right:max(5px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));gap:3px;}
+  body.mobile-device.mobile-battle-active #mapWrap{width:52px;height:52px;padding:1px;}
+  body.mobile-device.mobile-battle-active #waveCard{min-width:54px;padding:3px 4px;}
+  body.mobile-device.mobile-battle-active #waveNumber{font-size:15px;}
+  body.mobile-device.mobile-battle-active #audioPanel{top:66px;right:5px;gap:3px;padding:3px 4px;}
+  body.mobile-device.mobile-battle-active #audioToggle{min-width:48px;padding:3px;font-size:7px;}
+  body.mobile-device.mobile-battle-active #audioVolume{width:36px;}
+  body.mobile-device.mobile-battle-active #perfReadout,body.mobile-device.mobile-battle-active #audioState{display:none;}
+  body.mobile-device.mobile-battle-active #scope:after{width:min(72vw,290px);}
+}
+@media (max-width:360px) and (orientation:portrait) and (pointer:coarse){
+  body.mobile-device.mobile-battle-active #mobileActionCluster{width:168px;gap:3px;}
+  body.mobile-device.mobile-battle-active .mobile-action{font-size:8px;height:32px;}
+  body.mobile-device.mobile-battle-active #mobileJoystick{width:96px;height:96px;}
+  body.mobile-device.mobile-battle-active #mobileStickBase{width:86px;height:86px;}
 }
 @media (max-height:430px) and (orientation:landscape){
   #mobileActionCluster{gap:3px;width:clamp(210px,33vw,264px)}
@@ -208,7 +237,6 @@ body.mobile-device.mobile-battle-active #scope:after{width:min(66vmin,340px)}
     <button type="button" class="mobile-action utility" data-touch-action="dash">推進</button>
   </div>
 </div>
-<div id="rotatePrompt" role="status"><div class="rotate-card"><div class="rotate-symbol">↻</div><strong>請將手機旋轉至橫向</strong><span>ODYSSEY 戰場使用橫向操作介面</span></div></div>
 <div id="audioPanel"><button id="audioToggle" type="button">音效：開啟</button><label>音量 <input id="audioVolume" type="range" min="0" max="100" value="55"></label><span id="audioState">55%</span><span id="perfReadout">FPS --</span></div>
 <div id="overlay">
   <div id="panel">
@@ -261,7 +289,7 @@ body.mobile-device.mobile-battle-active #scope:after{width:min(66vmin,340px)}
     <button id="backLobbyBtn" class="hidden" type="button">返回大廳　/　BACK TO LOBBY</button>
     <button id="startBtn" class="hidden">部署進入戰場　/　DEPLOY</button>
     <button id="secondary" class="hidden">重新開始</button>
-    <div class="note">桌面版使用鍵盤與滑鼠；手機請旋轉至橫向，使用左側虛擬搖桿移動、右側滑動轉向及右下角觸控按鈕。需要網路載入 Three.js；手機建議使用流暢模式。PvP 入口仍為預留介面，線上房間、配對與同步尚未啟用。</div>
+    <div class="note">桌面版使用鍵盤與滑鼠；手機直向／橫向皆可直接遊玩，使用左側虛擬搖桿移動、右側滑動轉向及右下角觸控按鈕。無需旋轉手機才能進入。需要網路載入 Three.js；手機建議使用流暢模式。PvP 入口仍為預留介面，線上房間、配對與同步尚未啟用。</div>
   </div>
 </div>
 <script data-odyssey-weapon-factory>
@@ -969,8 +997,7 @@ function initAudio(){
     if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
     syncAudioUI();return true;
   }catch(error){console.warn('ODYSSEY 音效初始化失敗：',error);$('audioState').textContent='錯誤';return false;}
-}
-function soundTone(freq,endFreq,duration,wave='sawtooth',gain=.12,delay=0,filterType=null,filterFreq=2200){
+}function soundTone(freq,endFreq,duration,wave='sawtooth',gain=.12,delay=0,filterType=null,filterFreq=2200){
   if(!audioContext||audioMuted||!audioMaster)return;
   try{
     const ctx=audioContext,t=ctx.currentTime+delay,osc=ctx.createOscillator(),amp=ctx.createGain();
@@ -1969,7 +1996,6 @@ function updatePickups(dt){
     }
   }
 }
-
 equip(0,false);
 renderLoadout();
 
@@ -2937,7 +2963,6 @@ function startGame(){
   initAudio();
   if(dead){resetGame();}
   lobbyView='battle';$('overlay').style.display='none';running=true;paused=false;dead=false;staticFrameNeeded=true;clock.getDelta();syncMobileBattleUI();
-  if(isTouchDevice){try{screen.orientation?.lock?.('landscape').catch(()=>{});}catch{}}
   if(enemies.length===0&&wave===0)spawnWave();
   if(!isTouchDevice)canvas.requestPointerLock?.();
   $('centerMsg').textContent=isTouchDevice?'左側移動・右側轉向・右下角戰鬥操作':'消滅所有敵對單位';setTimeout(()=>$('centerMsg').textContent='',2200);
@@ -2970,8 +2995,7 @@ window.addEventListener('keydown',e=>{
   if(running&&!paused&&!dead&&player.grounded){
     const slideAction=getMovementAction(isSprintKeyDown(),hasMovementKeyDown(),!!(keys.ControlLeft||keys.ControlRight),!!keys.KeyC,player.slideTime);
     const slideTriggerKey=['KeyC','ControlLeft','ControlRight','ShiftLeft','ShiftRight','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code);
-    if(slideAction==='slide'&&slideTriggerKey&&!player.slideTime){
-      slideRequested=true;
+    if(slideAction==='slide'&&slideTriggerKey&&!player.slideTime){      slideRequested=true;
       if(e.code==='KeyC'||e.code==='ControlLeft'||e.code==='ControlRight')e.preventDefault();
       if(e.code==='KeyC')return;
     }
@@ -3059,7 +3083,10 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>{if(!running||paused)return;e.preventDefault();changeWeapon(weaponIndex+(e.deltaY>0?1:-1));},{passive:false});
 document.addEventListener('pointerlockchange',()=>{const wasLocked=locked;const has=document.pointerLockElement===canvas;locked=has;if(wasLocked&&!has&&running&&!dead){pauseGame();}});
 document.addEventListener('pointerlockerror',()=>{locked=false;if(running&&!paused)toast('滑鼠鎖定不可用 // 可繼續使用滑鼠移動視角');});
-window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();adaptivePixelRatio=Math.min(adaptivePixelRatio,getRenderScaleCap());applyRendererSize();});
+function handleViewportResize(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();adaptivePixelRatio=Math.min(adaptivePixelRatio,getRenderScaleCap());applyRendererSize();}
+window.addEventListener('resize',handleViewportResize,{passive:true});
+window.visualViewport?.addEventListener('resize',handleViewportResize,{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(handleViewportResize,120),{passive:true});
 // Adaptive render scale protects frame rate on slower GPUs. UI and HUD remain full-resolution HTML.
 let perfLastTime=performance.now(),perfSampleStart=perfLastTime,perfFrameTotal=0,perfFrameCount=0,perfLastReadout=0;
 let staticFrameNeeded=true;
