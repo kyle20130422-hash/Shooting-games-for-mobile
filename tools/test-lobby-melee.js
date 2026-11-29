@@ -1,0 +1,21 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+function assert(ok, message) { if (!ok) throw new Error(message); console.log(message + ': PASS'); }
+assert(/id="lobbyMenu"/.test(html) && /id="pveModeBtn"/.test(html) && /id="pvpModeBtn"/.test(html), 'Lobby contains PvE and PvP entry points');
+assert(/function enterPveLoadout\(\)/.test(html) && /function showLobbyHome\(/.test(html), 'Lobby and loadout navigation functions exist');
+assert(/id="startBtn"[^>]*>部署進入戰場/.test(html) && /startBtn'\)\.addEventListener\('click',[\s\S]*?startGame\(\)/.test(html), 'Battle deployment is activated by the UI button');
+assert(/e\.code==='KeyE'&&running&&!paused&&!dead\)\{e\.preventDefault\(\);performMeleeAttack\(\);return;\}/.test(html), 'E key performs melee only while in active combat');
+assert(!/e\.code==='KeyE'&&!running/.test(html) && !/按 E 進入戰場/.test(html), 'E is no longer bound to lobby or deployment');
+assert(/function performMeleeAttack\(\)[\s\S]*?fireMelee\(profile,dir\)/.test(html), 'Free melee action uses an independent melee profile');
+assert(/damage:48,range:2\.35,rate:\.58/.test(html), 'Firearm buttstroke melee has independent damage, range and cooldown');
+assert(/if\(w\.melee\)\{[\s\S]*?fireMelee\(w,meleeDir\);updateHUD\(\);return;\s*\}/.test(html), 'Dedicated melee weapons attack without reading or consuming ammo');
+assert(/\$\('ammo'\)\.innerHTML=w\.melee\?'∞ <small>\/ 無需彈藥<\/small>'/.test(html), 'Melee weapons show no ammunition requirement');
+assert(/if\(w\.melee\|\|\(state&&state\.remaining>0\)/.test(html), 'Melee weapons cannot be reloaded');
+assert(/damage:255/.test(html.match(/\{id:'sword',[^\n]+/)[0]), 'Energy sword retains 255 damage');
+assert(/damage:220/.test(html.match(/\{id:'hammer',[^\n]+/)[0]) && /knockback:15/.test(html.match(/\{id:'hammer',[^\n]+/)[0]), 'Gravity hammer retains 220 damage and knockback');
+assert(/h\.e\.knockback\.addScaledVector/.test(html) && /h\.e\.stagger=Math\.max/.test(html), 'Gravity hammer applies knockback and stagger');
+assert(/E<\/kbd> 近戰攻擊（不消耗彈藥）/.test(html), 'Controls clearly explain free E-key melee');
+assert(/PvP.*尚未啟用線上連線|尚未有房間伺服器/.test(html), 'PvP is not falsely presented as online');
+console.log('Lobby and melee regression checks: ALL PASS');

@@ -1,0 +1,305 @@
+
+> odyssey-theatre-select@2.6.3 test
+> npm run validate && npm run test:weapon-factory && npm run test:performance && npm run test:lobby-melee && npm run test:weapon-memory && npm run test:combat-upgrade && npm run test:optics-direction && node tools/test-scope-weapon-occlusion.js && npm run test:enemy-tactics && npm run test:enemy-movement && npm run test:player-collision
+
+
+> odyssey-theatre-select@2.6.3 validate
+> node tools/validate.js && node tools/validate-maps.js
+
+Embedded weapon factory initialization: PASS
+Main game JavaScript: syntax PASS
+Preview JavaScript: syntax PASS
+Weapon factory JavaScript: syntax PASS
+Embedded weapon factory JavaScript: syntax PASS
+Main game IDs: PASS (68)
+Weapon preview IDs: PASS (11)
+Weapon factory execution: PASS (36 models built and disposed)
+Merged mesh count: total=852, min=19, max=33
+Weapon catalog: PASS (36 unique weapons)
+ODYSSEY validation: ALL CHECKS PASSED
+ODYSSEY 2.6.3 靜態驗證通過
+- JavaScript inline blocks: 2
+- Duplicate HTML IDs: none
+- Selectable PvE maps: frontier, ashen, orbital, verdant, frostline
+- Map snapshots / collision grid / pickup points: present
+
+> odyssey-theatre-select@2.6.3 test:weapon-factory
+> node tools/test-weapon-factory.js
+
+Weapon factory execution: PASS (36 models built and disposed)
+Merged mesh count: total=852, min=19, max=33
+
+> odyssey-theatre-select@2.6.3 test:performance
+> node tools/test-performance.js
+
+low-cost default profile: PASS
+adaptive internal resolution: PASS
+resolution caps for high-DPI screens: PASS
+FPS and draw-call readout: PASS
+static world batching: PASS
+spatially chunked world batches: PASS
+collider grid: PASS
+weapon mesh batching: PASS
+weapon model cache: PASS
+effect budget: PASS
+throttled minimap: PASS
+Performance smoke checks: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:lobby-melee
+> node tools/test-lobby-melee.js
+
+Lobby contains PvE and PvP entry points: PASS
+Lobby and loadout navigation functions exist: PASS
+Battle deployment is activated by the UI button: PASS
+E key performs melee only while in active combat: PASS
+E is no longer bound to lobby or deployment: PASS
+Free melee action uses an independent melee profile: PASS
+Firearm buttstroke melee has independent damage, range and cooldown: PASS
+Dedicated melee weapons attack without reading or consuming ammo: PASS
+Melee weapons show no ammunition requirement: PASS
+Melee weapons cannot be reloaded: PASS
+Energy sword retains 255 damage: PASS
+Gravity hammer retains 220 damage and knockback: PASS
+Gravity hammer applies knockback and stagger: PASS
+Controls clearly explain free E-key melee: PASS
+PvP is not falsely presented as online: PASS
+Lobby and melee regression checks: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:weapon-memory
+> node tools/test-weapon-memory.js
+
+Loadout and last-used weapon have separate persistent keys: PASS
+Storage reads are protected when local storage is unavailable: PASS
+Saved loadout validates exactly two existing distinct weapon IDs: PASS
+Changes in the armory are persisted: PASS
+Deployment restores the last-used weapon when still equipped: PASS
+Weapon changes persist the active weapon ID: PASS
+Boot-time default equip does not overwrite remembered weapon: PASS
+Reload state is tracked independently per weapon slot: PASS
+Reload begins in the active weapon slot: PASS
+Switching weapons no longer cancels reload: PASS
+Both weapon reload timers continue while switching: PASS
+Reload completion updates the correct weapon magazine: PASS
+New loadouts and match resets clear stale reload timers: PASS
+Weapon memory and reload regression checks: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:combat-upgrade
+> node tools/test-combat-upgrade.js
+
+slide state and cooldown: PASS
+sprint plus crouch activates slide: PASS
+slide momentum decays smoothly: PASS
+vault helper checks low obstacle height: PASS
+vault triggers from blocked forward movement: PASS
+crouch reduces player collision height: PASS
+crouch movement has slower pace: PASS
+auto crouch prevents standing into a ceiling: PASS
+enemy head hit zones: PASS
+drone critical core hit zones: PASS
+headshot hit zone influences damage: PASS
+headshot-specific feedback and sound: PASS
+incoming damage shows directional marker: PASS
+shield break has dedicated event and overlay: PASS
+falling can cause damage on landing: PASS
+stepping off a raised platform records fall start height: PASS
+melee uses swing animation timer: PASS
+melee swing animates first-person weapon pivot: PASS
+new combat feedback elements exist: PASS
+pure helper getHeadshotMultiplier exists: PASS
+pure helper calculateFallDamage exists: PASS
+pure helper calculateDamageDirectionIndicator exists: PASS
+pure helper calculateDamageDirectionAngle exists: PASS
+grunt headshot multiplier = 2.0: PASS
+heavy headshot resistance is preserved: PASS
+boss headshot resistance is preserved: PASS
+drone core critical multiplier = 1.75: PASS
+body shots retain base damage: PASS
+safe fall has no damage: PASS
+fall damage scales and is capped: PASS
+damage direction angles map front/right/back correctly: PASS
+ODYSSEY combat upgrade tests: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:optics-direction
+> node tools/test-optics-direction.js
+
+scope lens uses a transparent non-depth-writing optical material: PASS
+scope front lens uses the dedicated transparent glass: PASS
+dmr optic activates scoped aiming: PASS
+sniper optic activates scoped aiming: PASS
+railgun optic activates scoped aiming: PASS
+carbine optic activates scoped aiming: PASS
+beamRifle optic activates scoped aiming: PASS
+all scoped weapon pivots align the optic with the screen aperture: PASS
+scope mask keeps the center aperture transparent: PASS
+scope ring and reticle stay visible around the transparent aperture: PASS
+hostile projectiles preserve their shooter origin: PASS
+projectile impacts use original source position for directional feedback: PASS
+damage arrow is positioned in screen space toward attacker: PASS
+damage arrow vertical position follows attacker bearing: PASS
+calculateDamageDirectionIndicator helper exists: PASS
+calculateDamageDirectionAngle helper exists: PASS
+front bearing points toward source: PASS
+front-right bearing points toward source: PASS
+right bearing points toward source: PASS
+back-right bearing points toward source: PASS
+back bearing points toward source: PASS
+back-left bearing points toward source: PASS
+left bearing points toward source: PASS
+front-left bearing points toward source: PASS
+indicator follows player heading when yaw is 90 degrees: PASS
+screen-right bearing is correct when yaw is 90 degrees: PASS
+screen-back bearing is correct when yaw is 90 degrees: PASS
+legacy angle helper remains compatible: PASS
+ODYSSEY optics / damage-direction tests: ALL PASS
+scope weapon visibility helper exists: PASS
+unscoped camera keeps scoped weapon model visible: PASS
+non-scoped ADS keeps weapon model visible: PASS
+scoped ADS hides first-person rifle model: PASS
+missing weapon does not break visibility state: PASS
+weapon equip applies scope visibility immediately: PASS
+aim toggle restores/hides weapon model correctly: PASS
+scope center aperture remains transparent: PASS
+ODYSSEY scoped weapon occlusion tests: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:enemy-tactics
+> node tools/test-enemy-tactics.js
+
+cover pockets are built from each map collider: PASS
+cover candidates are screened by collision and geometry: PASS
+cover selection requires the blocker to intersect incoming line: PASS
+damage suppression triggers cover search: PASS
+squad deployment creates coordinated groups with an initial search contact: PASS
+initial enemy squad contact is deliberately approximate: PASS
+enemy movement target prefers visual contact, then shared last-known intel: PASS
+squad spotters share the last known player position: PASS
+flankers receive opposite side assignments: PASS
+flank positions orbit around shared player location: PASS
+heavy gunners maintain a forward suppression lane: PASS
+heavy suppressive fire uses a three-shot spread: PASS
+heavy gunners reposition to re-establish a frontal firing lane: PASS
+snipers route through elevated navigation surfaces: PASS
+snipers periodically recalculate elevated positions: PASS
+enemy navigation uses collision-tested steering: PASS
+open-path steering exits after the optimal straight candidate: PASS
+enemies update at grounded elevation: PASS
+boss health thresholds create three distinct phases: PASS
+boss phase two uses radial energy volleys: PASS
+boss final phase telegraphs and charges: PASS
+boss final phase enters a visible windup before charging: PASS
+boss charge telegraph cancels when direct sight is lost: PASS
+boss final slam adds close-range melee damage only with direct sight: PASS
+line of sight gates enemy ranged attacks: PASS
+squad awareness is not granted by proximity through walls: PASS
+enemy movement resolves a visual or shared-contact target instead of freezing at its own position: PASS
+assault units search around a last-known position when LOS is lost: PASS
+snipers reposition around contact if no high-ground route exists: PASS
+drones orbit the last-known contact while searching: PASS
+grunt melee requires direct visual contact and true player range: PASS
+squad coordination updates before individual enemy behavior: PASS
+tactical nodes rebuild after collision grid updates: PASS
+reset clears stale enemy squad records: PASS
+pure helper segmentIntersectsAabb3D exists: PASS
+pure helper hasClearShot exists: PASS
+pure helper moveEnemyToCover exists: PASS
+pure helper findSniperHighGroundRoute exists: PASS
+pure helper getBossPhase exists: PASS
+pure helper calculateFlankPoint exists: PASS
+pure helper createInitialSquadContact exists: PASS
+pure helper getEnemyTacticalTarget exists: PASS
+ray through chest-high cover is blocked: PASS
+ray above cover remains clear: PASS
+ray around cover remains clear: PASS
+boss starts in phase one: PASS
+boss enters phase two below 66 percent: PASS
+boss enters final phase below 33 percent: PASS
+left and right flank paths mirror each other: PASS
+both flank paths use the same engagement radius: PASS
+pure helper createInitialSquadContact exists: PASS
+pure helper registerEnemySquads exists: PASS
+pure helper updateSquadCoordination exists: PASS
+squad roles assign heavy suppression, sniper overwatch, elite flank and drone harassment: PASS
+newly deployed squad starts with an investigate order so distant enemies do not remain idle: PASS
+deployment contact is an approximate zone rather than the exact player position: PASS
+visible sniper updates shared contact to the exact visual position: PASS
+pure helper getEnemyTacticalTarget exists: PASS
+enemy without contact does not receive live player coordinates: PASS
+enemy without direct sight follows the squad investigation target: PASS
+enemy with direct sight tracks the live player position: PASS
+pure helper fireBossPhaseAttack exists: PASS
+boss phase one fires five-shot aimed fan: PASS
+boss phase two fires eight-way ring plus aimed shot: PASS
+boss phase three fires ten-way ring and close-range slam when visible: PASS
+boss final melee slam cannot hit through cover without direct sight: PASS
+pure helper hasClearShot exists: PASS
+world line-of-sight rejects a blocker: PASS
+world line-of-sight allows clear overhead path: PASS
+pure helper hasClearShot exists: PASS
+spatial-grid line-of-sight still detects blockers across cell boundaries: PASS
+spatial-grid line-of-sight allows overhead clear paths: PASS
+spatial-grid LOS deduplicates colliders that occupy multiple cells: PASS
+pure helper moveEnemyToCover exists: PASS
+cover evaluator selects a position behind an actual blocker: PASS
+pure helper findSniperHighGroundRoute exists: PASS
+sniper route follows connected stairs to a clear elevated firing point: PASS
+pure helper findSniperHighGroundRoute exists: PASS
+sniper never teleports to a disconnected high platform: PASS
+ODYSSEY enemy tactics tests: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:enemy-movement
+> node tools/test-enemy-movement.js
+
+helper createInitialSquadContact exists: PASS
+helper getEnemyTacticalTarget exists: PASS
+squad 1 receives an approximate deployment contact (4.30m): PASS
+squad 2 receives an approximate deployment contact (5.20m): PASS
+squad 3 receives an approximate deployment contact (3.40m): PASS
+squad 4 receives an approximate deployment contact (4.30m): PASS
+squad 5 receives an approximate deployment contact (5.20m): PASS
+squad 6 receives an approximate deployment contact (3.40m): PASS
+squad 7 receives an approximate deployment contact (4.30m): PASS
+squad 8 receives an approximate deployment contact (5.20m): PASS
+unalerted enemy never receives the player live coordinates: PASS
+enemy advances toward approximate shared contact while occluded: PASS
+enemy switches to live pursuit only with direct visual contact: PASS
+helper moveEnemyToward exists: PASS
+enemy collision-steering actually advances on open ground: PASS
+production-sized movement delta advances at 30 FPS (0.1067m): PASS
+production-sized movement delta advances at 60 FPS (0.0533m): PASS
+production-sized movement delta advances at 120 FPS (0.0267m): PASS
+zero movement intent does not jitter: PASS
+enemy steering finds a side step with a production-sized movement delta when the direct route is blocked: PASS
+squads start with investigate intel: PASS
+all enemy kinds receive tactical target selection: PASS
+heavy units reposition toward a frontal lane: PASS
+bosses approach an approximate contact and search if vision is lost: PASS
+sniper units search around contact when no route exists: PASS
+assault units search around last-known position: PASS
+drone units orbit while searching: PASS
+ODYSSEY enemy movement tests: ALL PASS
+
+> odyssey-theatre-select@2.6.3 test:player-collision
+> node tools/test-player-collision.js
+
+function getMapStepBoxSize exists: PASS
+function clampToRange exists: PASS
+function overlapsCollider exists: PASS
+function colliderVerticalOverlap exists: PASS
+function circleAabbPushOut exists: PASS
+function resolveCircleAabbPenetration exists: PASS
+X-axis stairs use run along X and full stair width along Z: PASS
+Z-axis stairs use full stair width along X and run along Z: PASS
+adjacent X-axis stair boxes no longer overlap by multi-metre widths: PASS
+all six alternate-map stair call sites use the shared oriented helper (ten runtime stair groups): PASS
+map stair colliders consume orientation-correct dimensions: PASS
+rounded player footprint clears a diagonal box corner: PASS
+rounded player footprint still detects a real corner collision: PASS
+cylindrical pillars do not use oversized square-corner collision: PASS
+cylindrical pillars still block real radial contact: PASS
+penetration recovery handles circular pillar colliders: PASS
+standing exactly on a platform top is not treated as side penetration: PASS
+body intersecting a collider side is detected: PASS
+penetration recovery pushes a player out from a box corner: PASS
+penetration recovery ejects a player embedded inside a rectangular collider: PASS
+L-shaped collider corner can recover instead of trapping the player: PASS
+falling player intersecting a box side is displaced out safely: PASS
+ODYSSEY player collision tests: ALL PASS

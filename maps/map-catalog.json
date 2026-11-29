@@ -1,0 +1,46 @@
+{
+  "version": "2.4.0",
+  "mode": "PvE",
+  "maps": [
+    {
+      "id": "frontier",
+      "name": "邊境基地",
+      "code": "FRONTIER BASE",
+      "biome": "軍事訓練基地",
+      "features": ["中央指揮站", "軍用載具", "多層火力平台", "環形訓練場"],
+      "playstyle": "均衡／新手熟悉地形"
+    },
+    {
+      "id": "ashen",
+      "name": "灰燼裂谷",
+      "code": "ASHEN RIFT",
+      "biome": "火山峽谷",
+      "features": ["熔岩裂隙視覺區", "中央高架橋", "峽谷平台", "爪鉤錨點"],
+      "playstyle": "高低差／橋樑爭奪"
+    },
+    {
+      "id": "orbital",
+      "name": "軌道鑄造廠",
+      "code": "ORBITAL FOUNDRY",
+      "biome": "太空工業設施",
+      "features": ["大型反應爐", "貨櫃掩體", "維修走道", "吊臂平台"],
+      "playstyle": "室內工業區／近中距離交戰"
+    },
+    {
+      "id": "verdant",
+      "name": "翠影遺跡",
+      "code": "VERDANT EXPANSE",
+      "biome": "異星叢林遺跡",
+      "features": ["遠古石柱", "林間高台", "可阻擋樹幹", "遺跡平台"],
+      "playstyle": "視線切割／高低路線"
+    },
+    {
+      "id": "frostline",
+      "name": "極地陣列",
+      "code": "FROSTLINE ARRAY",
+      "biome": "冰原研究站",
+      "features": ["雪地機庫", "冰脊裝飾", "冷卻核心", "通訊塔平台"],
+      "playstyle": "長射線與窄道混合"
+    }
+  ]
+}
