@@ -2865,6 +2865,7 @@ function spawnWave(){
   const waveEnemyStart=enemies.length;
   const amount=Math.min(4+Math.floor(wave*1.35),17);
   $('waveNumber').textContent=String(wave).padStart(2,'0');
+  let spawnedMapBossName=null;
   for(let i=0;i<amount;i++){
     let kind='grunt';
     if(wave===1){kind=i===3?'elite':'grunt';}
@@ -2880,6 +2881,7 @@ function spawnWave(){
       else if(i===amount-1&&wave%3===0)kind='heavy';
     }
     const mapBossId=kind==='boss'&&wave===5?activeMapId:null,mapBossDef=mapBossId?getMapBossDefinition(mapBossId):null;
+    if(mapBossDef)spawnedMapBossName=mapBossDef.name;
     const weaponDef=chooseEnemyWeapon(kind),hasJetpack=mapBossDef?false:rollEnemyJetpack(kind),hasBarrierGrenade=mapBossDef?false:rollEnemyBarrierGrenade(kind),hasFragGrenade=mapBossDef?false:rollEnemyFragGrenade(kind),personalShield=mapBossDef?mapBossDef.shield:rollEnemyPersonalShield(kind);
     const made=makeEnemy(kind,{weapon:weaponDef,jetpack:hasJetpack,barrierGrenade:hasBarrierGrenade,personalShield:personalShield>0,mapBoss:mapBossId}),model=made.model,c=made.cfg;
     let p=spawnPoints[(i+wave*3)%spawnPoints.length],attempts=0;
@@ -2892,8 +2894,8 @@ function spawnWave(){
   registerEnemySquads(enemies.slice(waveEnemyStart));
   $('enemyCount').textContent=`HOSTILES ${String(enemies.length).padStart(2,'0')}`;
   soundWaveStart(wave%5===0);
-  toast(mapBossDef?'地圖專屬 Boss // '+mapBossDef.name+' 已進入戰場':wave%5===0?'警告 // 維爾軍團監軍已進入戰場':'WAVE '+String(wave).padStart(2,'0')+' // 維爾軍團編隊已部署');
-  $('centerMsg').textContent=mapBossDef?'BOSS // '+mapBossDef.name:'消滅所有敵對單位';setTimeout(()=>$('centerMsg').textContent='',2200);
+  toast(spawnedMapBossName?'地圖專屬 Boss // '+spawnedMapBossName+' 已進入戰場':wave%5===0?'警告 // 維爾軍團監軍已進入戰場':'WAVE '+String(wave).padStart(2,'0')+' // 維爾軍團編隊已部署');
+  $('centerMsg').textContent=spawnedMapBossName?'BOSS // '+spawnedMapBossName:'消滅所有敵對單位';setTimeout(()=>$('centerMsg').textContent='',2200);
 }
 const MAP_BOSS_DEFS=Object.freeze({
   frontier:Object.freeze({id:'ironwarden',name:'鐵壁監督者',role:'IRON WARDEN',hp:2180,shield:720,scale:1.62,speed:1.12,color:0x3d505a,glow:0x65dfff,armor:0x526b78,trim:0xb0a078,core:0x8bfff5,cooldown:4.8,weakWindow:2.8}),

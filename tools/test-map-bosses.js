@@ -12,5 +12,12 @@ assert(api.getMapBossDamageMultiplier('frontier',null,false)<api.getMapBossDamag
 assert(api.getMapBossDamageMultiplier('frontier','bossCore',true)>api.getMapBossDamageMultiplier('frontier','bossCore',false),'Exposed core takes increased damage');
 assert(api.getMapBossDamageMultiplier('unknown','bossCore',true)===1,'Ordinary enemies keep their normal damage profile');
 for(const marker of ['function fireMapBossAttack(e)','function updateMapBoss(e,dt,dist,dirX,dirZ)','root.userData.mapBossCore=core','userData.hitZone=hitZone','function getMapBossDefinition(mapId)','kind===\'boss\'&&wave===5?activeMapId:null','mapBossCooldown:mapBossDef?2.8:0','damageEnemy(target,damage.core,w,\'bossCore\')','const mapBossMove=updateMapBoss','e.group.visible=false','fireMapBossAttack(e);'])assert(html.includes(marker),'Runtime integration: '+marker);
+const waveStart=html.indexOf('function spawnWave(){'),waveEnd=html.indexOf('\nconst MAP_BOSS_DEFS',waveStart);
+const waveSource=html.slice(waveStart,waveEnd);
+assert(waveSource.includes('let spawnedMapBossName=null;'),'Wave stores map boss announcement state outside the enemy loop');
+assert(waveSource.includes('if(mapBossDef)spawnedMapBossName=mapBossDef.name;'),'Map boss name is captured inside the spawn loop');
+assert(waveSource.includes("toast(spawnedMapBossName?'地圖專屬 Boss // '+spawnedMapBossName"),'Boss notification reads the outer-scope name');
+const loopClose=waveSource.lastIndexOf('\n  registerEnemySquads');
+assert(loopClose>0&&!waveSource.slice(loopClose).includes('mapBossDef'),'No block-scoped mapBossDef reference escapes the loop');
 assert(html.includes("else if(e.kind==='boss')"),'Regular Dominion Overseer boss remains available');
 console.log('ODYSSEY map-specific boss tests: ALL PASSED');
