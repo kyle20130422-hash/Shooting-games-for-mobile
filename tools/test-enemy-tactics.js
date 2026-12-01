@@ -14,8 +14,8 @@ const required=[
  ['squad spotters share the last known player position',/function updateSquadCoordination[\s\S]*?squad\.lastKnown\.set\(player\.pos\.x,0,player\.pos\.z\)/],
  ['flankers receive opposite side assignments',/e\.flankSide=\(index%2===0\?1:-1\)\*squad\.flankBias/],
  ['flank positions orbit around shared player location',/function calculateFlankPoint[\s\S]*?sideDistance=9\.5/],
- ['heavy gunners maintain a forward suppression lane',/desired=Math\.max\(10,Math\.min\(15,dist\)\)/],
- ['heavy suppressive fire uses a three-shot spread',/e\.kind==='heavy'[\s\S]*?for\(let j=-1;j<=1;j\+\+\)/],
+ ['heavy gunners maintain a weapon-dependent suppression lane',/const desired=Math\.max\(e\.weaponDef\?\.model==='shotgun'\?5\.6:8\.2,Math\.min\(weaponRange,dist\)\)/],
+ ['heavy suppressive fire honours assigned weapon pellet and burst profiles',/const count=Math\.max\(1,Math\.min\(8,weapon\.pellets\|\|weapon\.burst\|\|\(e\.kind==='heavy'&&weapon\.damage<=18\?2:1\)\)\)/],
  ['heavy gunners reposition to re-establish a frontal firing lane',/if\(!e\.canSeePlayer&&e\.squad\?\.alerted\)[\s\S]*?goalX=e\.squad\.lastKnown\.x/],
  ['snipers route through elevated navigation surfaces',/function findSniperHighGroundRoute[\s\S]*?tacticalHighGroundNodes/],
  ['snipers periodically recalculate elevated positions',/if\(e\.kind==='sniper'&&e\.sniperRouteTimer<=0\)chooseSniperRoute/],
@@ -76,7 +76,7 @@ assert(targetApi.getEnemyTacticalTarget({canSeePlayer:true,group:{position:{x:4,
 
 // Exercise phase volleys and the final close-range slam rather than relying only on source patterns.
 const bossShots=[];const bossDamage=[];
-const bossCtx={V:testVector,player:{pos:{x:0,z:10}},camera:{position:{y:1.7}},fireEnemyProjectile:(enemy,dir,opts)=>bossShots.push({dir,opts}),damagePlayer:(amount,source)=>bossDamage.push({amount,source})};
+const bossCtx={V:testVector,player:{pos:{x:0,z:10}},camera:{position:{y:1.7}},getPlayerCombatTarget:()=>testVector(0,1.7,10),fireEnemyProjectile:(enemy,dir,opts)=>bossShots.push({dir,opts}),damagePlayer:(amount,source)=>bossDamage.push({amount,source})};
 const bossApi=vm.runInNewContext(extract('fireBossPhaseAttack')+'\n({fireBossPhaseAttack})',bossCtx);
 const boss={bossPhase:1,attackDamage:30,canSeePlayer:true,group:{position:testVector(0,0,0)}};
 bossApi.fireBossPhaseAttack(boss,12,0,1);assert(bossShots.length===5,'boss phase one fires five-shot aimed fan');

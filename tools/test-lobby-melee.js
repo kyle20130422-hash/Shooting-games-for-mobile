@@ -6,8 +6,9 @@ function assert(ok, message) { if (!ok) throw new Error(message); console.log(me
 assert(/id="lobbyMenu"/.test(html) && /id="pveModeBtn"/.test(html) && /id="pvpModeBtn"/.test(html), 'Lobby contains PvE and PvP entry points');
 assert(/function enterPveLoadout\(\)/.test(html) && /function showLobbyHome\(/.test(html), 'Lobby and loadout navigation functions exist');
 assert(/id="startBtn"[^>]*>部署進入戰場/.test(html) && /startBtn'\)\.addEventListener\('click',[\s\S]*?startGame\(\)/.test(html), 'Battle deployment is activated by the UI button');
-assert(/e\.code==='KeyE'&&running&&!paused&&!dead\)\{e\.preventDefault\(\);performMeleeAttack\(\);return;\}/.test(html), 'E key performs melee only while in active combat');
-assert(!/e\.code==='KeyE'&&!running/.test(html) && !/按 E 進入戰場/.test(html), 'E is no longer bound to lobby or deployment');
+assert(/e\.code==='KeyE'&&running&&!paused&&!dead\)\{e\.preventDefault\(\);if\(!interactNearby\(\)\)performMeleeAttack\(\);return;\}/.test(html), 'E interacts with nearby objects first, then performs free melee');
+assert(!/按 E 進入戰場/.test(html), 'E is not bound to lobby deployment');
+assert(/function interactNearby\(\)/.test(html) && /function findInteraction\(\)/.test(html), 'E supports nearby vehicle, turret and facility interactions');
 assert(/function performMeleeAttack\(\)[\s\S]*?fireMelee\(profile,dir\)/.test(html), 'Free melee action uses an independent melee profile');
 assert(/damage:48,range:2\.35,rate:\.58/.test(html), 'Firearm buttstroke melee has independent damage, range and cooldown');
 assert(/if\(w\.melee\)\{[\s\S]*?fireMelee\(w,meleeDir\);updateHUD\(\);return;\s*\}/.test(html), 'Dedicated melee weapons attack without reading or consuming ammo');

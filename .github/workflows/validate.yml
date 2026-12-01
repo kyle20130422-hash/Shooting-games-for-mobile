@@ -1,0 +1,31 @@
+name: ODYSSEY Mobile validation and release archive
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out mobile project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run full PC and mobile regression suite
+        run: npm test
+      - name: Package complete mobile project with one top-level folder
+        run: |
+          mkdir -p dist/ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
+          git archive HEAD | tar -x -C dist/ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
+          cd dist
+          zip -qr ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED.zip ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
+      - name: Upload complete mobile project archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
+          path: dist/ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED.zip
+          if-no-files-found: error
+          retention-days: 30

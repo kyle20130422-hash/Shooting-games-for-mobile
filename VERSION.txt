@@ -1,4 +1,6 @@
-ODYSSEY MOBILE 2.6.6
-Base: ODYSSEY 2.6.4 (完整專案)
-Mobile: portrait + landscape touch controls; no forced orientation or blocking rotate overlay; responsive joystick, drag look and combat action layout; mobile performance preset.
-Desktop controls remain available when opened on a non-touch device.
+ODYSSEY MOBILE 2.11.0
+Base: ODYSSEY 2.11.0 COMBAT EVOLVED combat core.
+Mobile: responsive portrait + landscape touch controls; virtual joystick, drag-look, 12 combat actions, no forced orientation lock.
+2.11.0: rechargeable enemy personal shields, weapon-counter damage profiles, weapon-aware enemy engagement range and ballistic enemy frag grenades.
+2.10.0: adaptive enemy armory, randomized 36-weapon enemy loadouts, humanoid jetpacks, throwable 190-HP barrier domes.
+Preserves the original Veyrian enemy models and mobile-first performance preset.
