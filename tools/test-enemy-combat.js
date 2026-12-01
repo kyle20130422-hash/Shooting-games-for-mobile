@@ -29,7 +29,7 @@ for(const marker of [
  'updateEnemyShield(e,dt);',
  'const weaponRange=getEnemyWeaponEngagementRange(e.weaponDef,e.kind)',
  "e.fragGrenadeCooldown=12+Math.random()*7",
- 'function damageEnemy(e,amount,weapon=null)',
+ 'function damageEnemy(e,amount,weapon=null,hitZone=null)',
  'function updateEquipment(dt){\n  updateEnemyBarrierSystems(dt);\n  updateEnemyFragGrenades(dt);'
 ])assert(html.includes(marker),'Runtime feature wiring: '+marker);
 const makeEnemy=html.includes("function makeEnemy(kind='grunt',options={}){");
