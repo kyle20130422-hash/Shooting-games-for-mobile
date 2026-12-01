@@ -29,8 +29,10 @@ for (const id of ['ashen', 'orbital', 'verdant', 'frostline']) {
 for (const marker of ['id="mapCatalog"', 'function activateBattleMap', 'function captureActiveMapSnapshot', 'function restoreMapSnapshot', 'resetPickups();buildColliderGrid()']) {
   if (!html.includes(marker)) throw new Error(`缺少地圖系統元件：${marker}`);
 }
-const outOfRoot = html.split('\n').some((line, i) => i + 1 >= 960 && i + 1 <= 1240 && /scene\.add\(/.test(line) && !/worldRoot/.test(line));
-if (outOfRoot) throw new Error('發現地圖物件直接加入 scene，未納入可切換地圖根節點');
+const mapBuilder = html.match(/function buildAlternativeMap\(id\)\{([\s\S]*?)\n\}\nfunction activateBattleMap/);
+if (!mapBuilder) throw new Error('找不到 buildAlternativeMap 地圖生成函式');
+const outOfRoot = mapBuilder[1].split('\n').some(line => /scene\.add\(/.test(line) && !/worldRoot/.test(line));
+if (outOfRoot) throw new Error('地圖生成函式中有物件直接加入 scene，未納入可切換地圖根節點');
 const mapsJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'maps', 'map-catalog.json'), 'utf8'));
 if (mapsJson.maps.length !== 5) throw new Error('地圖 JSON 需包含 5 張地圖');
 const versionText = fs.readFileSync(path.join(__dirname, '..', 'VERSION.txt'), 'utf8').split(/\r?\n/)[0];
