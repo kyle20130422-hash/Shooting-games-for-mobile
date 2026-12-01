@@ -1,8 +1,8 @@
 {
   "name": "odyssey-mobile-touch-combat",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "private": true,
-  "description": "ODYSSEY 2.11.0 mobile touch edition: COMBAT EVOLVED core with responsive portrait and landscape controls.",
+  "description": "ODYSSEY 2.12.0 mobile touch edition with five map-exclusive bosses and responsive portrait/landscape controls.",
   "scripts": {
     "start": "node start_server.js",
     "embed:factory": "node tools/embed-factory.js",
@@ -10,7 +10,7 @@
     "test:weapon-factory": "node tools/test-weapon-factory.js",
     "test:performance": "node tools/test-performance.js",
     "test:lobby-melee": "node tools/test-lobby-melee.js",
-    "test": "npm run validate && npm run test:enemy-combat && npm run test:enemy-armory && npm run test:weapon-factory && npm run test:performance && npm run test:lobby-melee && npm run test:weapon-memory && npm run test:combat-upgrade && npm run test:optics-direction && node tools/test-scope-weapon-occlusion.js && npm run test:enemy-tactics && npm run test:enemy-movement && npm run test:enemy-visuals && npm run test:player-collision && npm run test:slide-movement && npm run test:enemy-animations && npm run test:mechanized && npm run test:operation && npm run test:mobile",
+    "test": "npm run validate && npm run test:enemy-combat && npm run test:enemy-armory && npm run test:weapon-factory && npm run test:performance && npm run test:lobby-melee && npm run test:weapon-memory && npm run test:combat-upgrade && npm run test:optics-direction && node tools/test-scope-weapon-occlusion.js && npm run test:enemy-tactics && npm run test:enemy-movement && npm run test:enemy-visuals && npm run test:player-collision && npm run test:slide-movement && npm run test:enemy-animations && npm run test:mechanized && npm run test:operation && npm run test:map-bosses && npm run test:mobile",
     "test:weapon-memory": "node tools/test-weapon-memory.js",
     "test:combat-upgrade": "node tools/test-combat-upgrade.js",
     "test:optics-direction": "node tools/test-optics-direction.js",
@@ -24,6 +24,7 @@
     "test:enemy-animations": "node tools/test-enemy-animations.js",
     "test:mechanized": "node tools/test-mechanized-systems.js",
     "test:operation": "node tools/test-operation.js",
-    "test:mobile": "node tools/test-mobile-controls.js"
+    "test:mobile": "node tools/test-mobile-controls.js",
+    "test:map-bosses": "node tools/test-map-bosses.js"
   }
 }

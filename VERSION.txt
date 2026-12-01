@@ -1,6 +1,7 @@
-ODYSSEY MOBILE 2.11.0
-Base: ODYSSEY 2.11.0 COMBAT EVOLVED combat core.
-Mobile: responsive portrait + landscape touch controls; virtual joystick, drag-look, 12 combat actions, no forced orientation lock.
-2.11.0: rechargeable enemy personal shields, weapon-counter damage profiles, weapon-aware enemy engagement range and ballistic enemy frag grenades.
-2.10.0: adaptive enemy armory, randomized 36-weapon enemy loadouts, humanoid jetpacks, throwable 190-HP barrier domes.
-Preserves the original Veyrian enemy models and mobile-first performance preset.
+ODYSSEY MOBILE 2.12.0
+Base: ODYSSEY 2.12.0 MAP BREAKERS combat core.
+Map-exclusive bosses: Frontier - Iron Warden; Ashen - Magma Burrower; Orbital - Forge Mother A-0; Verdant - Shade Stalker; Frostline - Aurora Prism.
+Each boss has a dedicated procedural rig, unique attack patterns, three escalating phases and an exposed-core weakpoint.
+Wave 5 spawns the selected map's boss; later boss waves retain the original Dominion Overseer.
+Preserves the 2.11.0 enemy shield, adaptive armory, jetpacks, barrier domes and frag grenades.
+Mobile: portrait + landscape touch controls, virtual joystick, drag-look, 12 touch actions and performance preset.

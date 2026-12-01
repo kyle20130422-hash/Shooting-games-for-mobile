@@ -1,4 +1,4 @@
-name: ODYSSEY Mobile validation and release archive
+name: ODYSSEY Mobile 2.12.0 validation and release archive
 on:
   push:
     branches: [main]
@@ -18,14 +18,14 @@ jobs:
         run: npm test
       - name: Package complete mobile project with one top-level folder
         run: |
-          mkdir -p dist/ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
-          git archive HEAD | tar -x -C dist/ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
+          mkdir -p dist/ODYSSEY_Mobile_2.12.0_MAP_BREAKERS
+          git archive HEAD | tar -x -C dist/ODYSSEY_Mobile_2.12.0_MAP_BREAKERS
           cd dist
-          zip -qr ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED.zip ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
+          zip -qr ODYSSEY_Mobile_2.12.0_MAP_BREAKERS.zip ODYSSEY_Mobile_2.12.0_MAP_BREAKERS
       - name: Upload complete mobile project archive
         uses: actions/upload-artifact@v4
         with:
-          name: ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED
-          path: dist/ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED.zip
+          name: ODYSSEY_Mobile_2.12.0_MAP_BREAKERS
+          path: dist/ODYSSEY_Mobile_2.12.0_MAP_BREAKERS.zip
           if-no-files-found: error
           retention-days: 30

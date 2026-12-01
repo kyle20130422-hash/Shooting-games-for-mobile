@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ODYSSEY MOBILE｜COMBAT EVOLVED 2.11.0</title>
+<title>ODYSSEY MOBILE｜MAP BREAKERS 2.12.0</title>
 <!-- ODYSSEY 2.11.0 COMBAT EVOLVED release marker -->
 <style>
 :root{--cyan:#73f5e8;--blue:#55bce9;--red:#ff6674;--gold:#f3d88b;--panel:rgba(5,14,21,.88)}
@@ -218,6 +218,7 @@ body.mobile-device.mobile-battle-active #scope:after{width:min(66vmin,340px)}
 }
 
 
+
 </style>
 </head>
 <body>
@@ -308,7 +309,7 @@ body.mobile-device.mobile-battle-active #scope:after{width:min(66vmin,340px)}
     <button id="backLobbyBtn" class="hidden" type="button">返回大廳　/　BACK TO LOBBY</button>
     <button id="startBtn" class="hidden">部署進入戰場　/　DEPLOY</button>
     <button id="secondary" class="hidden">重新開始</button>
-    <div class="note">桌面版使用鍵盤與滑鼠；手機直向／橫向皆可遊玩，使用左側虛擬搖桿移動、右側滑動轉向及右下角觸控按鈕。手機自動使用流暢效能設定，並依螢幕方向重新配置操作介面。需要網路載入 Three.js；PvP 入口仍為預留介面，線上房間、配對與同步尚未啟用。</div>
+    <div class="note">桌面版使用鍵盤與滑鼠；手機直向／橫向皆可遊玩，使用左側虛擬搖桿移動、右側滑動轉向及右下角觸控按鈕。手機自動使用流暢效能設定。第 5 波會依地圖召喚專屬大型 Boss，擊中其發光核心可造成高額傷害。需要網路載入 Three.js；PvP 入口仍為預留介面，線上房間、配對與同步尚未啟用。</div>
   </div>
 </div>
 <script data-odyssey-weapon-factory>
@@ -2568,6 +2569,8 @@ function getEnemyJetpackHeight(phase,peak=2.8){
 }
 function makeEnemy(kind='grunt',options={}){
   if(typeof kind==='boolean')kind=kind?'elite':'grunt';
+  const mapBossId=options.mapBoss||null;
+  const mapBossDef=mapBossId?getMapBossDefinition(mapBossId):null;
   const cfg={
     grunt:{color:0x384a50,glow:0x64d8c8,hp:62,speed:3.35,range:2.25,rate:1.25,damage:13,scale:.86,role:'SCOUT INFANTRY'},
     elite:{color:0x303b4a,glow:0x9d91ff,hp:148,speed:3.15,range:22,rate:1.18,damage:15,scale:1.04,role:'LANCER'},
@@ -2577,12 +2580,14 @@ function makeEnemy(kind='grunt',options={}){
     boss:{color:0x403a43,glow:0xff795e,hp:720,speed:1.28,range:28,rate:2.15,damage:28,scale:1.34,role:'DOMINION OVERSEER'}
   }[kind]||null;
   const c=cfg||{color:0x303b4a,glow:0x9d91ff,hp:148,speed:3.15,range:22,rate:1.18,damage:15,scale:1.04,role:'LANCER'};
+  if(mapBossDef)Object.assign(c,{color:mapBossDef.color,glow:mapBossDef.glow,hp:mapBossDef.hp,scale:mapBossDef.scale,role:mapBossDef.role});
   const weaponDef=options.weapon||(typeof chooseEnemyWeapon==='function'?chooseEnemyWeapon(kind):{id:'assault',model:'rifle',color:0x63dfd2});
   const hasJetpack=options.jetpack??false;
   const hasBarrierGrenade=options.barrierGrenade??false;
   const hasPersonalShield=!!options.personalShield;
   const root=new THREE.Group();root.name=`VEYR_${kind.toUpperCase()}`;root.userData.isEnemy=true;root.userData.kind=kind;
-  root.userData.faction='VEYRIAN DOMINION';root.userData.designation=c.role;
+  root.userData.faction='VEYRIAN DOMINION';root.userData.designation=mapBossDef?mapBossDef.name:c.role;
+  if(mapBossDef)root.userData.mapBossId=mapBossId;
   root.scale.setScalar(c.scale);
 
   // Original Veyrian Dominion visual language: basalt composite armour,
@@ -2773,7 +2778,7 @@ function makeEnemy(kind='grunt',options={}){
     }
   }
 
-  const bar=new THREE.Group();bar.position.set(0,kind==='grunt'?2.15:(kind==='heavy'||kind==='boss')?3.45:kind==='drone'?2.85:2.62,0);
+  const bar=new THREE.Group();bar.position.set(0,mapBossDef?4.35:kind==='grunt'?2.15:(kind==='heavy'||kind==='boss')?3.45:kind==='drone'?2.85:2.62,0);
   const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.105),healthDark);bar.add(bg);
   const fill=new THREE.Mesh(new THREE.PlaneGeometry(1,.068),healthFillMat);fill.position.z=.012;bar.add(fill);
   let shieldFill=null,shieldBack=null;
@@ -2786,8 +2791,74 @@ function makeEnemy(kind='grunt',options={}){
   root.add(bar);
   root.userData.healthFill=fill;root.userData.shieldFill=shieldFill;root.userData.shieldBack=shieldBack;root.userData.healthBar=bar;root.userData.isElite=kind==='elite';
   const poseRoot=new THREE.Group();poseRoot.name='VEYR_POSE_ROOT';for(const child of [...root.children]){if(child===bar)continue;root.remove(child);poseRoot.add(child);}root.add(poseRoot);root.userData.poseRoot=poseRoot;
+  if(mapBossDef){
+    poseRoot.visible=false;
+    const rig=new THREE.Group();rig.name='ODYSSEY_MAP_BOSS_RIG_'+mapBossId.toUpperCase();root.add(rig);
+    const bossArmor=new THREE.MeshStandardMaterial({color:mapBossDef.armor,metalness:.88,roughness:.24}),bossTrim=new THREE.MeshStandardMaterial({color:mapBossDef.trim,metalness:.84,roughness:.22}),bossCoreMat=new THREE.MeshStandardMaterial({color:mapBossDef.core,emissive:mapBossDef.core,emissiveIntensity:1.9,metalness:.28,roughness:.16}),bossGlow=new THREE.MeshBasicMaterial({color:mapBossDef.core,transparent:true,opacity:.62,depthWrite:false});
+    function bossPart(geo,mat,x,y,z,sx=1,sy=1,sz=1,hitZone=null){const mesh=new THREE.Mesh(geo,mat);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=false;if(hitZone)mesh.userData.hitZone=hitZone;rig.add(mesh);return mesh;}
+    let core=null,spinRing=null;
+    if(mapBossId==='frontier'){
+      bossPart(new THREE.BoxGeometry(1.95,.9,.42),bossArmor,0,1.78,.12);
+      for(const side of [-1,1]){bossPart(new THREE.BoxGeometry(.74,1.05,.72),bossArmor,side*.83,2.15,.08);bossPart(new THREE.CylinderGeometry(.16,.22,.86,9),bossTrim,side*1.04,2.06,-.48);bossPart(new THREE.OctahedronGeometry(.19,1),bossCoreMat,side*.83,2.45,-.15);}
+      bossPart(new THREE.BoxGeometry(1.55,.34,.5),bossTrim,0,1.2,-.48);core=bossPart(new THREE.OctahedronGeometry(.42,1),bossCoreMat,0,1.68,-.64,1.12,.92,.62,'bossCore');
+    }else if(mapBossId==='ashen'){
+      bossPart(new THREE.DodecahedronGeometry(.92,1),bossArmor,0,1.18,.04,1.18,.62,1.48);bossPart(new THREE.BoxGeometry(1.75,.25,1.75),bossTrim,0,.92,.08);
+      for(const side of [-1,1])for(const front of [-1,1]){const x=side*.72,z=front*.72;bossPart(new THREE.CylinderGeometry(.16,.23,.82,7),bossArmor,x,.54,z);bossPart(new THREE.BoxGeometry(.36,.25,.42),bossTrim,x,.2,z-.08);bossPart(new THREE.ConeGeometry(.24,.64,8),bossArmor,x,.22,z-.12);}
+      const drill=bossPart(new THREE.ConeGeometry(.48,1.22,10),bossTrim,0,1.22,-1.25);drill.rotation.x=-Math.PI/2;core=bossPart(new THREE.IcosahedronGeometry(.34,1),bossCoreMat,0,1.32,-.78,1,1,.68,'bossCore');
+    }else if(mapBossId==='orbital'){
+      bossPart(new THREE.SphereGeometry(.86,14,12),bossArmor,0,1.82,0,1.15,.82,1.15);bossPart(new THREE.TorusGeometry(1.28,.095,8,32),bossTrim,0,1.82,0,1,1,.76);bossPart(new THREE.TorusGeometry(.88,.045,6,28),bossGlow,0,1.82,0);
+      for(let i=0;i<4;i++){const a=i*Math.PI/2,x=Math.cos(a),z=Math.sin(a),arm=bossPart(new THREE.BoxGeometry(.25,.25,1.18),bossArmor,x*.82,1.82,z*.82);arm.rotation.y=-a;bossPart(new THREE.OctahedronGeometry(.28,1),bossTrim,x*1.52,1.82,z*1.52,1.15,.85,1.15);}
+      core=bossPart(new THREE.OctahedronGeometry(.4,2),bossCoreMat,0,1.82,-.83,1,1,1,'bossCore');spinRing=rig.children[1];
+    }else if(mapBossId==='verdant'){
+      bossPart(new THREE.BoxGeometry(.82,.72,1.75),bossArmor,0,1.18,.08);bossPart(new THREE.DodecahedronGeometry(.38,1),bossArmor,0,1.48,-.92,1.1,.8,1.3);bossPart(new THREE.ConeGeometry(.24,.72,7),bossTrim,0,1.42,-1.25);
+      for(const side of [-1,1]){bossPart(new THREE.CylinderGeometry(.12,.18,.88,7),bossArmor,side*.54,.78,-.1);bossPart(new THREE.ConeGeometry(.12,.48,6),bossTrim,side*.56,.25,-.34);bossPart(new THREE.BoxGeometry(.23,.9,.26),bossArmor,side*.42,.68,.68);bossPart(new THREE.ConeGeometry(.15,.62,6),bossTrim,side*.42,.25,.82);}
+      bossPart(new THREE.ConeGeometry(.2,1.25,7),bossArmor,0,1.12,1.18);core=bossPart(new THREE.OctahedronGeometry(.3,1),bossCoreMat,0,1.27,-.76,1,1,.72,'bossCore');
+    }else if(mapBossId==='frostline'){
+      bossPart(new THREE.CylinderGeometry(.48,.72,1.62,7),bossArmor,0,1.55,.05);bossPart(new THREE.OctahedronGeometry(.48,1),bossArmor,0,2.62,-.06,1.1,1.25,.92);
+      for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.cos(a),z=Math.sin(a),shard=bossPart(new THREE.OctahedronGeometry(.38,1),bossTrim,x*1.03,2.1,z*1.03,.72,1.6,.72);shard.rotation.z=x*.22;}
+      spinRing=bossPart(new THREE.TorusGeometry(1.42,.055,7,36),bossGlow,0,1.55,0,1,1,1);spinRing.rotation.x=Math.PI/2;core=bossPart(new THREE.IcosahedronGeometry(.38,1),bossCoreMat,0,1.62,-.74,1,1,.72,'bossCore');
+    }
+    root.userData.mapBossRig=rig;root.userData.mapBossCore=core;root.userData.mapBossCoreMaterial=bossCoreMat;root.userData.mapBossSpinRing=spinRing;root.userData.bossAura?.material.color.setHex(mapBossDef.core);
+  }
+
   root.userData.weaponId=weaponDef?.id||'assault';root.userData.hasJetpack=hasJetpack;root.userData.hasBarrierGrenade=hasBarrierGrenade;root.userData.hasPersonalShield=hasPersonalShield;
   return {model:root,cfg:c,weapon:weaponDef,hasJetpack,hasBarrierGrenade,hasPersonalShield};
+}
+function launchMapBossProjectile(e,direction,options={}){
+  const height=options.originY??(e.mapBossId==='orbital'?3.5:e.mapBossId==='frostline'?2.9:2.15),start=e.group.position.clone().add(V(0,height,0));
+  makeProjectile(start,direction.clone().normalize(),!!options.rocket,{hostile:true,sourceEnemy:e,style:options.style||'mapBoss',speed:options.speed||16,damage:options.damage||18,size:options.size||.19,color:options.color||0x8cecff,life:options.life||4.2,explosive:!!options.explosive,radius:options.radius||3.2,homing:!!options.homing,turnRate:options.turnRate||2.2});
+}
+function fireMapBossAttack(e){
+  if(!e||!e.mapBossId)return;const phase=e.bossPhase||1,profile=getMapBossAttackProfile(e.mapBossId,phase);if(!profile)return;
+  const start=e.group.position.clone().add(V(0,e.mapBossId==='orbital'?3.4:2.1,0)),aim=getPlayerCombatTarget().sub(start).normalize(),color=getMapBossDefinition(e.mapBossId).core;
+  if(e.mapBossId==='frontier'){for(let i=0;i<profile.count;i++){const spread=(i-(profile.count-1)/2)*(.075+phase*.012);launchMapBossProjectile(e,aim.clone().applyAxisAngle(V(0,1,0),spread),{rocket:true,style:'warden-siege-missile',speed:18+phase*1.2,damage:20+phase*2,color:0xffa66d,explosive:true,radius:3.4,size:.23});}}
+  else if(e.mapBossId==='ashen'){for(let i=0;i<profile.count;i++){const a=Math.PI*2*i/profile.count;launchMapBossProjectile(e,V(Math.cos(a),.025,Math.sin(a)),{style:'magma-shockwave',speed:12+phase,damage:16+phase*2,color:0xff773e,size:.24,originY:.62,life:3.2});}}
+  else if(e.mapBossId==='orbital'){for(let i=0;i<profile.count;i++){const spread=(i-(profile.count-1)/2)*.16;launchMapBossProjectile(e,aim.clone().applyAxisAngle(V(0,1,0),spread),{style:'forge-seeker',speed:12+phase,damage:17+phase*2,color:0x6cecff,size:.2,homing:true,turnRate:2.45});}if(phase>=2){for(let i=0;i<6+phase*2;i++){const a=i*Math.PI*2/(6+phase*2);launchMapBossProjectile(e,V(Math.cos(a),.035,Math.sin(a)),{style:'forge-splinter',speed:10.5,damage:12+phase,color:0x8cecff,size:.16,originY:2.2});}}}
+  else if(e.mapBossId==='verdant'){for(let i=0;i<profile.count;i++){const spread=(i-(profile.count-1)/2)*.12;launchMapBossProjectile(e,aim.clone().applyAxisAngle(V(0,1,0),spread),{style:'shade-lance',speed:20+phase,damage:18+phase*2,color:0xa8f47c,size:.15,originY:1.6});}}
+  else if(e.mapBossId==='frostline'){for(let i=0;i<profile.count;i++){const spread=(i-(profile.count-1)/2)*.135,dir=aim.clone().applyAxisAngle(V(0,1,0),spread);dir.y+=(i%2)?-.025:.025;dir.normalize();launchMapBossProjectile(e,dir,{style:'prism-lattice',speed:13+phase,damage:15+phase*2,color:color,size:.2,homing:phase>=3,turnRate:1.8});}}
+  e.attackPose=.98;e.mapBossCooldown=profile.cooldown;e.mapBossWeakUntil=clock.elapsedTime+profile.weakWindow;toast(getMapBossDefinition(e.mapBossId).name+' 核心過載 // 弱點已暴露');
+}
+function updateMapBoss(e,dt,dist,dirX,dirZ){
+  const p=e.group.position,now=clock.elapsedTime;let moveX=0,moveZ=0;e.mapBossCooldown=Math.max(0,(e.mapBossCooldown||0)-dt);e.mapBossWeakUntil=e.mapBossWeakUntil||0;
+  if(e.group.userData.mapBossSpinRing){e.group.userData.mapBossSpinRing.rotation.y+=dt*(e.bossPhase===3?1.9:1.05);e.group.userData.mapBossSpinRing.rotation.z+=dt*.32;}
+  const coreMat=e.group.userData.mapBossCoreMaterial;if(coreMat){const open=now<e.mapBossWeakUntil;coreMat.emissiveIntensity=open?5.8+Math.sin(now*18)*1.2:1.65+Math.sin(now*3)*.22;}
+  if(e.mapBossId==='orbital')p.y=4.15+Math.sin(now*1.55)*.24;
+  if(e.mapBossId==='ashen'){
+    if((e.mapBossChargeTime||0)>0){e.mapBossChargeTime=Math.max(0,e.mapBossChargeTime-dt);moveX=e.mapBossChargeDir.x*e.speed*4.6*dt;moveZ=e.mapBossChargeDir.z*e.speed*4.6*dt;if(dist<2.75&&!e.mapBossChargeHit){e.mapBossChargeHit=true;damagePlayer(38,p.clone());}if(e.mapBossChargeTime===0){e.mapBossWeakUntil=now+2.4;fireMapBossAttack(e);}}
+    else if((e.mapBossWindup||0)>0){e.mapBossWindup=Math.max(0,e.mapBossWindup-dt);e.bossWindup=e.mapBossWindup;if(e.mapBossWindup===0){e.bossWindup=0;e.mapBossChargeTime=1.02;e.mapBossChargeDir.set(dirX,0,dirZ);e.mapBossChargeHit=false;toast('熔脈破壞者鑽地突進 // 立即閃避');}}
+    else if(e.mapBossCooldown<=0&&e.canSeePlayer&&dist<31){e.mapBossWindup=.82;e.bossWindup=.82;toast('熔脈破壞者蓄力 // 地面衝擊即將到來');}
+    if(e.mapBossChargeTime<=0&&dist>7.5){moveX=dirX*e.speed*dt;moveZ=dirZ*e.speed*dt;}return {moveX,moveZ};
+  }
+  if(e.mapBossId==='verdant'){
+    if((e.mapBossCloakTimer||0)>0){e.mapBossCloakTimer=Math.max(0,e.mapBossCloakTimer-dt);if(e.mapBossCloakTimer===0){const candidates=[[player.pos.x+dirX*4.8,player.pos.z+dirZ*4.8],[player.pos.x-dirZ*5.2,player.pos.z+dirX*5.2],[player.pos.x+dirZ*5.2,player.pos.z-dirX*5.2]];for(const candidate of candidates){if(!isBlocked(candidate[0],candidate[1],.72,0,1.8)){p.x=candidate[0];p.z=candidate[1];break;}}e.group.visible=true;e.mapBossWeakUntil=now+3.1;e.mapBossCooldown=6.2-(e.bossPhase-1)*.55;toast('幽影追獵者現身 // 核心暴露');fireMapBossAttack(e);}return {moveX:0,moveZ:0};}
+    if(e.mapBossCooldown<=0&&e.canSeePlayer&&dist>3){e.mapBossCloakTimer=.88;e.group.visible=false;e.mapBossCooldown=7.4-(e.bossPhase-1)*.55;toast('警告 // 幽影追獵者進入隱形');return {moveX:0,moveZ:0};}
+    if(dist>7.2){moveX=dirX*e.speed*1.25*dt;moveZ=dirZ*e.speed*1.25*dt;}else if(dist<4.2){moveX=-dirX*e.speed*.5*dt;moveZ=-dirZ*e.speed*.5*dt;}return {moveX,moveZ};
+  }
+  const desired=e.mapBossId==='frontier'?13:e.mapBossId==='orbital'?17:23,forwardSpeed=e.mapBossId==='orbital'?.72:e.mapBossId==='frostline'?.58:.88;
+  if(dist>desired+2){moveX=dirX*e.speed*forwardSpeed*dt;moveZ=dirZ*e.speed*forwardSpeed*dt;}else if(dist<desired-3){moveX=-dirX*e.speed*.52*dt;moveZ=-dirZ*e.speed*.52*dt;}else{const sway=Math.sin(now*.9)*.42*dt;moveX+=-dirZ*sway;moveZ+=dirX*sway;}
+  if((e.mapBossWindup||0)>0){e.mapBossWindup=Math.max(0,e.mapBossWindup-dt);e.bossWindup=e.mapBossWindup;if(e.mapBossWindup===0){e.bossWindup=0;fireMapBossAttack(e);}}
+  else if(e.mapBossCooldown<=0&&e.canSeePlayer&&dist<42){e.mapBossWindup=e.mapBossId==='frontier'?.92:.78;e.bossWindup=e.mapBossWindup;toast(getMapBossDefinition(e.mapBossId).name+' 正在蓄力 // 注意攻擊方向');}
+  return {moveX,moveZ};
 }
 function spawnWave(){
   wave++;
@@ -2808,20 +2879,44 @@ function spawnWave(){
       if(i===amount-1&&wave%5===0)kind='boss';
       else if(i===amount-1&&wave%3===0)kind='heavy';
     }
-    const weaponDef=chooseEnemyWeapon(kind),hasJetpack=rollEnemyJetpack(kind),hasBarrierGrenade=rollEnemyBarrierGrenade(kind),hasFragGrenade=rollEnemyFragGrenade(kind),personalShield=rollEnemyPersonalShield(kind);
-    const made=makeEnemy(kind,{weapon:weaponDef,jetpack:hasJetpack,barrierGrenade:hasBarrierGrenade,personalShield:personalShield>0}),model=made.model,c=made.cfg;
+    const mapBossId=kind==='boss'&&wave===5?activeMapId:null,mapBossDef=mapBossId?getMapBossDefinition(mapBossId):null;
+    const weaponDef=chooseEnemyWeapon(kind),hasJetpack=mapBossDef?false:rollEnemyJetpack(kind),hasBarrierGrenade=mapBossDef?false:rollEnemyBarrierGrenade(kind),hasFragGrenade=mapBossDef?false:rollEnemyFragGrenade(kind),personalShield=mapBossDef?mapBossDef.shield:rollEnemyPersonalShield(kind);
+    const made=makeEnemy(kind,{weapon:weaponDef,jetpack:hasJetpack,barrierGrenade:hasBarrierGrenade,personalShield:personalShield>0,mapBoss:mapBossId}),model=made.model,c=made.cfg;
     let p=spawnPoints[(i+wave*3)%spawnPoints.length],attempts=0;
     while(attempts++<10&&isBlocked(p[0],p[1],1.15,0))p=spawnPoints[Math.floor(Math.random()*spawnPoints.length)];
     model.position.set(p[0]+(Math.random()-.5)*2,kind==='drone'?3.5:0,p[1]+(Math.random()-.5)*2);
-    const hp=c.hp+Math.max(0,wave-1)*(kind==='heavy'?22:kind==='grunt'?7:12);
-    enemies.push({group:model,kind,hp,maxHp:hp,speed:c.speed,elite:kind==='elite',range:c.range,attackRate:c.rate,attackDamage:c.damage,weaponDef:made.weapon,hasJetpack:made.hasJetpack,hasBarrierGrenade:made.hasBarrierGrenade,hasFragGrenade,maxShield:personalShield,shield:personalShield,shieldRegenAt:0,shieldRegenRate:kind==='boss'?25:kind==='heavy'?17:21,jetpackTime:0,jetpackDuration:1.25,jetpackStartY:0,jetpackPeak:2.8,jetpackCooldown:3+Math.random()*5,jetpackDecisionTimer:.5+Math.random()*2,barrierGrenadeCooldown:5+Math.random()*7,barrierThinkTimer:.8+Math.random()*2,fragGrenadeCooldown:7+Math.random()*6,fragThinkTimer:1+Math.random()*2,attackTimer:.8+Math.random()*1.5,walk:Math.random()*6,moveBlend:0,aimBlend:0,attackPose:0,hitPose:0,cyclePose:0,hitFlash:0,strafe:Math.random()<.5?-1:1,charge:0,knockback:V(0,0,0),stagger:0,groundY:0,verticalVelocity:0,tacticalTimer:.1+Math.random()*.25,losTimer:0,canSeePlayer:false,suppressedUntil:0,coverThink:0,coverPosition:null,flankSide:Math.random()<.5?-1:1,squadId:0,squadRole:'assault',sniperRoute:null,sniperRouteIndex:0,sniperRouteTimer:0,bossPhase:1,bossWindup:0,bossChargeTime:0,bossChargeDir:V(0,0,0)});
+    const hp=mapBossDef?c.hp:c.hp+Math.max(0,wave-1)*(kind==='heavy'?22:kind==='grunt'?7:12);
+    enemies.push({group:model,kind,mapBossId,mapBossName:mapBossDef?.name||null,hp,maxHp:hp,speed:c.speed,elite:kind==='elite',range:c.range,attackRate:c.rate,attackDamage:c.damage,weaponDef:made.weapon,hasJetpack:made.hasJetpack,hasBarrierGrenade:made.hasBarrierGrenade,hasFragGrenade,maxShield:personalShield,shield:personalShield,shieldRegenAt:0,shieldRegenRate:kind==='boss'?25:kind==='heavy'?17:21,mapBossCooldown:mapBossDef?2.8:0,mapBossWeakUntil:0,mapBossWindup:0,mapBossChargeTime:0,mapBossChargeDir:V(0,0,0),mapBossChargeHit:false,mapBossCloakTimer:0,jetpackTime:0,jetpackDuration:1.25,jetpackStartY:0,jetpackPeak:2.8,jetpackCooldown:3+Math.random()*5,jetpackDecisionTimer:.5+Math.random()*2,barrierGrenadeCooldown:5+Math.random()*7,barrierThinkTimer:.8+Math.random()*2,fragGrenadeCooldown:7+Math.random()*6,fragThinkTimer:1+Math.random()*2,attackTimer:.8+Math.random()*1.5,walk:Math.random()*6,moveBlend:0,aimBlend:0,attackPose:0,hitPose:0,cyclePose:0,hitFlash:0,strafe:Math.random()<.5?-1:1,charge:0,knockback:V(0,0,0),stagger:0,groundY:0,verticalVelocity:0,tacticalTimer:.1+Math.random()*.25,losTimer:0,canSeePlayer:false,suppressedUntil:0,coverThink:0,coverPosition:null,flankSide:Math.random()<.5?-1:1,squadId:0,squadRole:'assault',sniperRoute:null,sniperRouteIndex:0,sniperRouteTimer:0,bossPhase:1,bossWindup:0,bossChargeTime:0,bossChargeDir:V(0,0,0)});
     scene.add(model);
   }
   registerEnemySquads(enemies.slice(waveEnemyStart));
   $('enemyCount').textContent=`HOSTILES ${String(enemies.length).padStart(2,'0')}`;
   soundWaveStart(wave%5===0);
-  toast(wave%5===0?'警告 // 維爾軍團監軍已進入戰場':'WAVE '+String(wave).padStart(2,'0')+' // 維爾軍團編隊已部署');
-  $('centerMsg').textContent='消滅所有敵對單位';setTimeout(()=>$('centerMsg').textContent='',1700);
+  toast(mapBossDef?'地圖專屬 Boss // '+mapBossDef.name+' 已進入戰場':wave%5===0?'警告 // 維爾軍團監軍已進入戰場':'WAVE '+String(wave).padStart(2,'0')+' // 維爾軍團編隊已部署');
+  $('centerMsg').textContent=mapBossDef?'BOSS // '+mapBossDef.name:'消滅所有敵對單位';setTimeout(()=>$('centerMsg').textContent='',2200);
+}
+const MAP_BOSS_DEFS=Object.freeze({
+  frontier:Object.freeze({id:'ironwarden',name:'鐵壁監督者',role:'IRON WARDEN',hp:2180,shield:720,scale:1.62,speed:1.12,color:0x3d505a,glow:0x65dfff,armor:0x526b78,trim:0xb0a078,core:0x8bfff5,cooldown:4.8,weakWindow:2.8}),
+  ashen:Object.freeze({id:'magma_burrower',name:'熔脈破壞者',role:'MAGMA BURROWER',hp:2380,shield:560,scale:1.72,speed:1.28,color:0x594039,glow:0xff793e,armor:0x704b3e,trim:0xc58a58,core:0xffbb58,cooldown:5.4,weakWindow:2.5}),
+  orbital:Object.freeze({id:'forge_mother',name:'鑄造母機 A-0',role:'FORGE MOTHER A-0',hp:2280,shield:650,scale:1.58,speed:1.05,color:0x344d5b,glow:0x6cecff,armor:0x496978,trim:0xb0c3c5,core:0x9bffff,cooldown:4.6,weakWindow:3}),
+  verdant:Object.freeze({id:'shade_stalker',name:'幽影追獵者',role:'SHADE STALKER',hp:1960,shield:480,scale:1.55,speed:1.72,color:0x344c3c,glow:0xa8f47c,armor:0x526d50,trim:0xc3b77a,core:0xd4ff9b,cooldown:6.2,weakWindow:3.1}),
+  frostline:Object.freeze({id:'aurora_prism',name:'極光稜鏡',role:'AURORA PRISM',hp:2240,shield:820,scale:1.68,speed:.92,color:0x405968,glow:0x8cecff,armor:0x7196a8,trim:0xd3e3e7,core:0xc7ffff,cooldown:5.1,weakWindow:3.2})
+});
+function getMapBossDefinition(mapId){return MAP_BOSS_DEFS[mapId]||null;}
+function getMapBossDamageMultiplier(mapBossId,hitZone,weakpointOpen){
+  if(!MAP_BOSS_DEFS[mapBossId])return 1;
+  if(hitZone==='bossCore')return weakpointOpen?2.85:1.18;
+  return weakpointOpen?.78:.38;
+}
+function getMapBossAttackProfile(mapBossId,phase=1){
+  const p=Math.max(1,Math.min(3,phase|0));
+  const profiles={
+    frontier:{style:'missile-salvo',count:2+p,cooldown:4.8-(p-1)*.35,weakWindow:2.8},
+    ashen:{style:'burrow-shockwave',count:6+p*2,cooldown:5.4-(p-1)*.35,weakWindow:2.5},
+    orbital:{style:'homing-forge',count:2+p,cooldown:4.6-(p-1)*.3,weakWindow:3},
+    verdant:{style:'cloak-strike',count:2+p,cooldown:6.2-(p-1)*.55,weakWindow:3.1},
+    frostline:{style:'prism-fan',count:3+p*2,cooldown:5.1-(p-1)*.35,weakWindow:3.2}
+  };return profiles[mapBossId]||null;
 }
 function getBossPhase(hp,maxHp){const ratio=maxHp>0?hp/maxHp:0;return ratio>.66?1:ratio>.33?2:3;}
 function calculateFlankPoint(lastKnownX,lastKnownZ,enemyX,enemyZ,side=1,sideDistance=9.5,forwardDistance=3.5){
@@ -3095,7 +3190,7 @@ function dropEnemyAmmo(e){
   const x=p.x+(Math.random()-.5)*.9,z=p.z+(Math.random()-.5)*.9;
   addAmmoDrop(x,z,-1,1);
 }
-function removeEnemy(e){soundEnemyDeath(e.kind);dropEnemyAmmo(e);scene.remove(e.group);disposeDynamicObject(e.group);const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);kills++;player.score++;$('killsText').textContent=String(kills).padStart(3,'0');$('enemyCount').textContent=`HOSTILES ${String(enemies.length).padStart(2,'0')}`;showHit(true);}
+function removeEnemy(e){soundEnemyDeath(e.kind);dropEnemyAmmo(e);if(e.mapBossName)toast('地圖專屬 Boss 已擊破 // '+e.mapBossName);scene.remove(e.group);disposeDynamicObject(e.group);const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);kills++;player.score++;$('killsText').textContent=String(kills).padStart(3,'0');$('enemyCount').textContent=`HOSTILES ${String(enemies.length).padStart(2,'0')}`;showHit(true);}
 function showHit(kill=false,headshot=false){$('hitmark').textContent=headshot?'✦':'×';$('hitmark').style.opacity='1';$('hitmark').style.color=kill?'#ffd77d':headshot?'#ffe08a':'#fff';$('crosshair').classList.toggle('headshot',headshot);clearTimeout(showHit.t);showHit.t=setTimeout(()=>{$('hitmark').style.opacity='0';$('hitmark').textContent='×';$('crosshair').classList.remove('headshot');},kill?240:headshot?190:100);}
 function addExplosion(pos,radius=4,damage=80,playerDamageAmount=9){
   soundExplosion();
@@ -3118,8 +3213,9 @@ function updateEnemyShield(e,dt){
   const fill=e.group.userData.shieldFill;
   if(fill){const ratio=Math.max(0,e.shield/e.maxShield);fill.scale.x=Math.max(.001,ratio);fill.position.x=-(.82*(1-ratio))/2;fill.visible=ratio>0;}
 }
-function damageEnemy(e,amount,weapon=null){
+function damageEnemy(e,amount,weapon=null,hitZone=null){
   if(!e||amount<=0)return;
+  if(e.mapBossId){const open=clock.elapsedTime<(e.mapBossWeakUntil||0);amount*=getMapBossDamageMultiplier(e.mapBossId,hitZone,open);}
   let healthDamage=amount;
   if(e.shield>0&&e.maxShield>0){
     const result=resolveEnemyShieldDamageLayers(e.shield,e.maxShield,amount,weapon);
@@ -3133,7 +3229,7 @@ function damageEnemy(e,amount,weapon=null){
   if(e.kind==='boss'&&e.hp>0){
     const nextPhase=getBossPhase(e.hp,e.maxHp);
     if(nextPhase!==e.bossPhase){e.bossPhase=nextPhase;e.bossWindup=0;e.bossChargeTime=0;e.attackTimer=Math.max(e.attackTimer,.9);const aura=e.group.userData.bossAura;if(aura){aura.material.color.setHex(nextPhase===2?0xff8a42:0xff315f);aura.material.opacity=nextPhase===2?.5:.68;}
-      toast(nextPhase===2?'軍閥進入第二階段 // 廣域能量齊射':'軍閥進入最終階段 // 近戰衝鋒已啟動');soundWaveStart(true);
+      toast(e.mapBossName?e.mapBossName+' 進入階段 '+nextPhase+' // 攻擊模式升級':nextPhase===2?'軍閥進入第二階段 // 廣域能量齊射':'軍閥進入最終階段 // 近戰衝鋒已啟動');soundWaveStart(true);
     }
   }
   if(e.hp<=0)removeEnemy(e);
@@ -3344,6 +3440,7 @@ function performMeleeAttack(){
 }
 
 function getHeadshotMultiplier(enemyKind,hitZone){
+  if(hitZone==='bossCore')return 1;
   if(hitZone==='head')return enemyKind==='boss'?1.45:enemyKind==='heavy'?1.65:2.0;
   if(hitZone==='core')return 1.75;
   return 1;
@@ -3413,11 +3510,11 @@ function fire(){
       const tint=w.model==='sniper'?0xffe4a0:w.color||0x79fff1;
       if(count<=3||i===0||i===count-1)createTracer(origin,hit.hitPoint,tint,w);
       if(hit.barrierTarget){damageEnemyBarrier(hit.barrierTarget,w.damage*(w.projectile?.55:1));anyHit=true;createWeaponImpact(hit.hitPoint,w.color||tint,'energy',shotDir.clone().negate());}
-      else if(hit.target){const headMultiplier=getHeadshotMultiplier(hit.target.kind,hit.hitZone);damageByTarget.set(hit.target,(damageByTarget.get(hit.target)||0)+w.damage*headMultiplier);if(hit.hitZone==='head'||hit.hitZone==='core')anyHeadshot=true;anyHit=true;createWeaponImpact(hit.hitPoint,w.color||tint,w.model==='needler'?'needle':(w.model==='sniper'||w.model==='beam'||hit.hitZone)?'heavy':(['plasma','needler','beam'].includes(w.model)?'energy':'kinetic'),shotDir.clone().negate());}
+      else if(hit.target){const headMultiplier=getHeadshotMultiplier(hit.target.kind,hit.hitZone),record=damageByTarget.get(hit.target)||{body:0,core:0};if(hit.hitZone==='bossCore')record.core+=w.damage*headMultiplier;else record.body+=w.damage*headMultiplier;damageByTarget.set(hit.target,record);if(hit.hitZone==='head'||hit.hitZone==='core'||hit.hitZone==='bossCore')anyHeadshot=true;anyHit=true;createWeaponImpact(hit.hitPoint,w.color||tint,w.model==='needler'?'needle':(w.model==='sniper'||w.model==='beam'||hit.hitZone)?'heavy':(['plasma','needler','beam'].includes(w.model)?'energy':'kinetic'),shotDir.clone().negate());}
       if(hit.vehicleTarget){anyHit=true;if(hit.vehicleTarget.owner==='enemy')damageVehicle(hit.vehicleTarget,w.damage*(w.model==='sniper'?1.5:1));createWeaponImpact(hit.hitPoint,w.color||tint,'heavy',shotDir.clone().negate());}
       if(hit.relayTarget){anyHit=true;damageMissionRelay(w.damage);createWeaponImpact(hit.hitPoint,w.color||tint,'energy',shotDir.clone().negate());}
     }
-    for(const [target,damage] of damageByTarget){damageEnemy(target,damage,w);}
+    for(const [target,damage] of damageByTarget){if(damage.body>0)damageEnemy(target,damage.body,w);if(damage.core>0)damageEnemy(target,damage.core,w,'bossCore');}
     if(anyHit){showHit(false,anyHeadshot);soundHitConfirmed();if(anyHeadshot)soundHeadshot();}
   }
   updateHUD();
@@ -3710,7 +3807,7 @@ function updateEnemies(dt){
     const p=e.group.position,actualDx=player.pos.x-p.x,actualDz=player.pos.z-p.z,actualDist=Math.hypot(actualDx,actualDz)||.001;
     const animStartX=p.x,animStartZ=p.z;
 
-    if(e.kind!=='drone'){
+    if(e.kind!=='drone'&&e.mapBossId!=='orbital'){
       const support=supportYAt(p.x,p.z,(e.groundY||0)+.16,0,e.kind==='heavy'||e.kind==='boss'?.56:.42);
       if(e.jetpackTime>0){
         e.jetpackTime=Math.max(0,e.jetpackTime-dt);
@@ -3720,7 +3817,8 @@ function updateEnemies(dt){
       }else if(support>=(e.groundY||0)-.08){e.groundY=support;e.verticalVelocity=0;}
       else{e.verticalVelocity=(e.verticalVelocity||0)-19*dt;e.groundY=Math.max(support,(e.groundY||0)+e.verticalVelocity*dt);if(e.groundY===support)e.verticalVelocity=0;}
       p.y=e.groundY+Math.abs(Math.sin(e.walk))*.028;
-    }else p.y=3.3+Math.sin(e.walk*.7)*.38;
+    }else if(e.mapBossId==='orbital')p.y=4.15+Math.sin(clock.elapsedTime*1.55)*.24;
+    else p.y=3.3+Math.sin(e.walk*.7)*.38;
 
     e.losTimer-=dt;
     if(e.losTimer<=0){
@@ -3778,7 +3876,9 @@ function updateEnemies(dt){
 
     if(e.kind==='sniper')e.sniperRouteTimer=Math.max(0,e.sniperRouteTimer-dt);
 
-    if(e.kind==='boss'){
+    if(e.mapBossId){
+      const mapBossMove=updateMapBoss(e,dt,actualDist,actualDx/(actualDist||1),actualDz/(actualDist||1));moveX=mapBossMove.moveX;moveZ=mapBossMove.moveZ;
+    }else if(e.kind==='boss'){
       if(e.bossPhase===3){
         if(e.bossWindup>0){if(!e.canSeePlayer){e.bossWindup=0;e.bossChargeTime=0;}else{e.bossWindup=Math.max(0,e.bossWindup-dt);if(e.bossWindup===0){e.bossChargeTime=.68;e.bossChargeDir.set(dirX,0,dirZ);}}}
         else if(e.bossChargeTime>0){e.bossChargeTime=Math.max(0,e.bossChargeTime-dt);moveX=e.bossChargeDir.x*e.speed*3.9*dt;moveZ=e.bossChargeDir.z*e.speed*3.9*dt;if(e.bossChargeTime===0){e.hitPose=Math.max(e.hitPose||0,.18);fireBossPhaseAttack(e,dist,dirX,dirZ);}}

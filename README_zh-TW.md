@@ -1,6 +1,16 @@
-# ODYSSEY MOBILE 2.11.0｜COMBAT EVOLVED 觸控版
+# ODYSSEY MOBILE 2.12.0｜MAP BREAKERS 觸控版
 
-本版已同步 PC 版 ODYSSEY 2.11.0 COMBAT EVOLVED 戰鬥核心，並保留手機專用操作介面。敵人原有外觀不變；手機直向、橫向皆可直接進入戰場。
+本版已同步 PC 版 ODYSSEY 2.12.0 MAP BREAKERS。五張地圖各有一隻專屬大型 Boss，並保留手機專用觸控介面與直向／橫向操作。原有維爾軍團步兵外觀不變。
+
+## 2.12.0｜五張地圖專屬 Boss
+
+- **Frontier Base｜鐵壁監督者**：肩部攻城砲發射導引飛彈齊射；攻擊結束後胸前反應爐暴露。
+- **Ashen Rift｜熔脈破壞者**：四足鑽掘機械，蓄力後高速突進並釋放熔脈震波；衝刺結束是反擊窗口。
+- **Orbital Foundry｜鑄造母機 A-0**：浮空母機使用追蹤飛彈與放射碎片彈幕，中央核心為弱點。
+- **Verdant Expanse｜幽影追獵者**：短暫隱形、繞至玩家側後方突襲，重新現身時核心暴露。
+- **Frostline Array｜極光稜鏡**：多方向稜鏡彈幕會隨階段增加追蹤性，核心過載時可集中輸出。
+- 五隻 Boss 均有獨立外觀、護盾、弱點、攻擊循環與三階段強化。第 5 波依目前地圖召喚專屬 Boss；後續第 10、15 波等仍保留原本監軍 Boss。
+- 同步新增 `tools/test-map-bosses.js`，檢查專屬 Boss 配置、招式階段、弱點傷害與出場波次。
 
 ## 2.11.0｜COMBAT EVOLVED 戰鬥核心同步
 
@@ -24,7 +34,7 @@
 ## GitHub Pages 部署（建立新的手機版連結）
 
 1. 解壓縮此 ZIP。
-2. 開啟最外層資料夾 `ODYSSEY_Mobile_2.11.0_COMBAT_EVOLVED`。
+2. 開啟最外層資料夾 `ODYSSEY_Mobile_2.12.0_MAP_BREAKERS`。
 3. 將資料夾內的**全部檔案與子資料夾**上傳到新的 GitHub Repository，確保 `index.html` 位於 Repository 根目錄。
 4. 在 Repository 的設定 → Pages，選擇從分支部署、`main` 分支及根目錄 `/ (root)`。
 5. 部署完成後，該 Repository 的 Pages URL 就是新的手機版連結。
