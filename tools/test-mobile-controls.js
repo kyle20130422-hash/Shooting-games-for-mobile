@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const checks={
-  'mobile edition identifies 2.11.0':/<title>ODYSSEY MOBILE｜COMBAT EVOLVED 2\.11\.0<\/title>/.test(html),
+  'mobile edition identifies 2.12.0':/<title>ODYSSEY MOBILE｜MAP BREAKERS 2\.12\.0<\/title>/.test(html),
   'all 12 mobile touch actions exist':(html.match(/data-touch-action=/g)||[]).length===12,
   'joystick and drag-look controls exist':html.includes('id="mobileJoystick"')&&html.includes('id="mobileLookPad"'),
   'mobile controls show only during active touch combat':html.includes('function syncMobileBattleUI()')&&html.includes('syncMobileBattleUI();'),
